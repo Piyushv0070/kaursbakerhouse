@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import {
-  ArrowLeft,
   Instagram,
   MapPin,
   Menu,
@@ -13,15 +12,75 @@ import {
 import { BAKERY_CONFIG } from '../config/bakery';
 import type { AppView } from '../types/bakery';
 
+export interface QuickCategoryPreset {
+  id: string;
+  label: string;
+  category: string;
+  occasion: string;
+  egglessOnly: boolean;
+  query: string;
+}
+
+export const COLLECTION_STRIP_LINKS: QuickCategoryPreset[] = [
+  { id: 'all', label: 'All Cakes', category: 'All', occasion: 'All Occasions', egglessOnly: false, query: '' },
+  {
+    id: 'wedding',
+    label: 'Wedding & Bridal',
+    category: 'All',
+    occasion: 'Bridal & Bachelorette',
+    egglessOnly: false,
+    query: '',
+  },
+  {
+    id: 'heart',
+    label: 'Vintage Heart',
+    category: 'Bridal & Heart Cakes',
+    occasion: 'All Occasions',
+    egglessOnly: false,
+    query: '',
+  },
+  {
+    id: 'eggless',
+    label: '100% Eggless',
+    category: '100% Eggless',
+    occasion: 'All Occasions',
+    egglessOnly: true,
+    query: '',
+  },
+  {
+    id: 'butterfly',
+    label: 'Butterfly & Floral',
+    category: 'All',
+    occasion: 'All Occasions',
+    egglessOnly: false,
+    query: 'Butterfly',
+  },
+  {
+    id: 'biscoff',
+    label: 'Biscoff & Drip',
+    category: 'All',
+    occasion: 'All Occasions',
+    egglessOnly: false,
+    query: 'Biscoff',
+  },
+  {
+    id: 'bento',
+    label: 'Bento & Hampers',
+    category: 'Gift Hampers',
+    occasion: 'All Occasions',
+    egglessOnly: false,
+    query: '',
+  },
+];
+
 interface NavbarProps {
   activeView: AppView;
-  canGoBack: boolean;
+  activeStripId: string | null;
   cartCount: number;
   searchQuery: string;
   onSearchChange: (q: string) => void;
-  onSelectCategoryQuick: (categoryLabel: string) => void;
+  onSelectCategoryQuick: (preset: QuickCategoryPreset) => void;
   onNavigate: (view: AppView) => void;
-  onBack: () => void;
   onOpenCart: () => void;
 }
 
@@ -33,25 +92,14 @@ const NAV_ITEMS: { id: AppView; label: string; icon?: boolean }[] = [
   { id: 'whatsapp', label: 'WhatsApp Order' },
 ];
 
-const COLLECTION_STRIP_LINKS = [
-  { label: 'All Cakes', query: '' },
-  { label: 'Wedding & Bridal', query: 'Wedding' },
-  { label: 'Vintage Heart', query: 'Heart' },
-  { label: '100% Eggless', query: 'Eggless' },
-  { label: 'Butterfly & Floral', query: 'Butterfly' },
-  { label: 'Biscoff & Drip', query: 'Biscoff' },
-  { label: 'Bento & Hampers', query: 'Bento' },
-];
-
 export function Navbar({
   activeView,
-  canGoBack,
+  activeStripId,
   cartCount,
   searchQuery,
   onSearchChange,
   onSelectCategoryQuick,
   onNavigate,
-  onBack,
   onOpenCart,
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -89,47 +137,33 @@ export function Navbar({
       </div>
 
       <header className="sticky top-0 z-40 border-b border-[#E7DDD2] bg-[#FBF7F2]/96 backdrop-blur-md">
-        {/* Main Header Row (Creme Castle Sample Layout: Logo | Search Pill | Support + Insta + Bag) */}
+        {/* Main Header Row */}
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5">
-            {canGoBack && (
-              <button
-                type="button"
-                onClick={onBack}
-                className="inline-flex h-9 items-center gap-1 rounded-full border border-[#DFCFC0] bg-white px-3 text-xs font-semibold text-[#2A1D17] shadow-2xs transition hover:border-[#B56357] hover:text-[#B56357]"
-                aria-label="Go back to previous page"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Back</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => handleNavClick('home')}
-              className="group flex items-center gap-2.5 text-left"
-            >
-              <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#D4B483] bg-[#FAF4ED] shadow-sm transition-transform group-hover:scale-105 sm:h-11 sm:w-11">
-                <img
-                  src={BAKERY_CONFIG.logoUrl}
-                  alt={`${BAKERY_CONFIG.brandName} logo`}
-                  className="h-full w-full scale-[1.04] object-cover"
-                />
+          <button
+            type="button"
+            onClick={() => handleNavClick('home')}
+            className="group flex items-center gap-2.5 text-left"
+          >
+            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#D4B483] bg-[#FAF4ED] shadow-sm transition-transform group-hover:scale-105 sm:h-11 sm:w-11">
+              <img
+                src={BAKERY_CONFIG.logoUrl}
+                alt={`${BAKERY_CONFIG.brandName} logo`}
+                className="h-full w-full scale-[1.04] object-cover"
+              />
+            </div>
+            <div>
+              <div className="font-display text-lg leading-none font-semibold tracking-tight text-[#2A1D17] sm:text-2xl">
+                {BAKERY_CONFIG.brandName}
               </div>
-              <div>
-                <div className="font-display text-lg leading-none font-semibold tracking-tight text-[#2A1D17] sm:text-2xl">
-                  {BAKERY_CONFIG.brandName}
-                </div>
-                <div className="mt-0.5 flex items-center gap-1 text-[10px] font-medium tracking-wider text-[#7A6256] uppercase sm:text-[11px]">
-                  <span>Melbourne West</span>
-                  <span className="hidden sm:inline">•</span>
-                  <span className="hidden text-[#B56357] sm:inline">{BAKERY_CONFIG.instagramHandle}</span>
-                </div>
+              <div className="mt-0.5 flex items-center gap-1 text-[10px] font-medium tracking-wider text-[#7A6256] uppercase sm:text-[11px]">
+                <span>Melbourne West</span>
+                <span className="hidden sm:inline">•</span>
+                <span className="hidden text-[#B56357] sm:inline">{BAKERY_CONFIG.instagramHandle}</span>
               </div>
-            </button>
-          </div>
+            </div>
+          </button>
 
-          {/* Centered Search Pill (Desktop) */}
+          {/* Centered Search Pill */}
           <form
             onSubmit={handleSearchSubmit}
             className="hidden max-w-md flex-1 items-center gap-2 rounded-full border border-[#DFD2C5] bg-white px-4 py-2 shadow-2xs transition focus-within:border-[#B56357] md:flex"
@@ -138,7 +172,12 @@ export function Navbar({
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
+              onChange={(e) => {
+                onSearchChange(e.target.value);
+                if (activeView !== 'menu' && activeView !== 'home') {
+                  onNavigate('menu');
+                }
+              }}
               placeholder="Search For Birthday, Bridal Heart, Rasmalai..."
               className="w-full bg-transparent text-xs text-[#2A1D17] outline-none placeholder:text-[#9E8271]"
             />
@@ -203,10 +242,10 @@ export function Navbar({
           </div>
         </div>
 
-        {/* Warm Cocoa Category Navigation Bar (Creme Castle Sample Style) */}
+        {/* Warm Cocoa Navigation + Working Category Quick-Links Bar */}
         <div className="bg-[#6B4637] text-[#FBF7F2]">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 overflow-x-auto px-4 py-2 text-xs font-medium sm:px-6 lg:px-8">
-            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
               {NAV_ITEMS.map((item) => {
                 const isActive = activeView === item.id || (item.id === 'menu' && activeView === 'product');
                 return (
@@ -227,17 +266,24 @@ export function Navbar({
               })}
             </div>
 
-            <div className="hidden shrink-0 items-center gap-3 border-l border-white/20 pl-4 xl:flex">
-              {COLLECTION_STRIP_LINKS.map((cat) => (
-                <button
-                  key={cat.label}
-                  type="button"
-                  onClick={() => onSelectCategoryQuick(cat.query)}
-                  className="text-[11px] text-[#EAD9CC] transition hover:text-white hover:underline"
-                >
-                  {cat.label}
-                </button>
-              ))}
+            <div className="flex shrink-0 items-center gap-1.5 border-l border-white/25 pl-3">
+              {COLLECTION_STRIP_LINKS.map((cat) => {
+                const active = activeStripId === cat.id && activeView === 'menu';
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => onSelectCategoryQuick(cat)}
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] transition ${
+                      active
+                        ? 'bg-[#E8C5BD] font-semibold text-[#2A1D17]'
+                        : 'text-[#F2E4D9] hover:bg-white/12 hover:text-white'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -262,7 +308,7 @@ export function Navbar({
               drawerTouchX.current = null;
             }}
           >
-            <div>
+            <div className="overflow-y-auto">
               <div className="flex items-center justify-between border-b border-[#E7DBD0] pb-4">
                 <div className="flex items-center gap-2.5">
                   <img
@@ -285,7 +331,10 @@ export function Navbar({
                 </button>
               </div>
 
-              <form onSubmit={handleSearchSubmit} className="mt-4 flex items-center gap-2 rounded-xl border border-[#DFD2C5] bg-white px-3 py-2">
+              <form
+                onSubmit={handleSearchSubmit}
+                className="mt-4 flex items-center gap-2 rounded-xl border border-[#DFD2C5] bg-white px-3 py-2"
+              >
                 <Search className="h-4 w-4 text-[#8C7062]" />
                 <input
                   type="text"
@@ -313,6 +362,27 @@ export function Navbar({
                     </button>
                   );
                 })}
+              </div>
+
+              <div className="mt-5 border-t border-[#E7DBD0] pt-4">
+                <div className="mb-2 text-[10px] font-bold tracking-wider text-[#8C7062] uppercase">
+                  Quick Cake Categories
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {COLLECTION_STRIP_LINKS.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        onSelectCategoryQuick(cat);
+                      }}
+                      className="rounded-full border border-[#DFCFC0] bg-white px-3 py-1.5 text-xs font-medium text-[#2A1D17]"
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 

@@ -13,7 +13,13 @@ import type { SignatureItem } from '../types/bakery';
 
 interface SignatureMenuProps {
   searchQuery?: string;
+  activeCategory: string;
+  activeOccasion: string;
+  egglessOnly: boolean;
   onSearchChange?: (q: string) => void;
+  onCategoryChange: (cat: string) => void;
+  onOccasionChange: (occ: string) => void;
+  onEgglessToggle: (val: boolean) => void;
   onAddToCart: (item: SignatureItem) => void;
   onSelectProduct: (item: SignatureItem) => void;
 }
@@ -41,13 +47,16 @@ type SortOption = 'featured' | 'bestselling' | 'price-asc' | 'price-desc' | 'alp
 
 export function SignatureMenu({
   searchQuery = '',
+  activeCategory,
+  activeOccasion,
+  egglessOnly,
   onSearchChange,
+  onCategoryChange,
+  onOccasionChange,
+  onEgglessToggle,
   onAddToCart,
   onSelectProduct,
 }: SignatureMenuProps) {
-  const [activeCategory, setActiveCategory] = useState<(typeof CATEGORIES)[number]>('All');
-  const [activeOccasion, setActiveOccasion] = useState<(typeof OCCASION_CHIPS)[number]>('All Occasions');
-  const [egglessOnly, setEgglessOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
 
@@ -74,7 +83,7 @@ export function SignatureMenu({
       }
 
       if (q) {
-        const hay = `${item.name} ${item.designCode} ${item.category} ${item.description} ${item.occasions.join(' ')}`.toLowerCase();
+        const hay = `${item.name} ${item.designCode} ${item.category} ${item.description} ${item.occasions.join(' ')} ${item.dietaryTags.join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
 
@@ -213,7 +222,7 @@ export function SignatureMenu({
               <button
                 key={category}
                 type="button"
-                onClick={() => setActiveCategory(category)}
+                onClick={() => onCategoryChange(category)}
                 className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
                   active
                     ? 'bg-[#2A1D17] text-[#FBF7F2] shadow-xs'
@@ -235,7 +244,7 @@ export function SignatureMenu({
                 <button
                   key={occ}
                   type="button"
-                  onClick={() => setActiveOccasion(occ)}
+                  onClick={() => onOccasionChange(occ)}
                   className={`shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-semibold transition ${
                     active
                       ? 'bg-[#B56357] text-white'
@@ -251,7 +260,7 @@ export function SignatureMenu({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setEgglessOnly((e) => !e)}
+              onClick={() => onEgglessToggle(!egglessOnly)}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${
                 egglessOnly
                   ? 'border-[#2E7D32] bg-[#E8F5E9] text-[#1B5E20]'
@@ -278,9 +287,9 @@ export function SignatureMenu({
           <button
             type="button"
             onClick={() => {
-              setActiveCategory('All');
-              setActiveOccasion('All Occasions');
-              setEgglessOnly(false);
+              onCategoryChange('All');
+              onOccasionChange('All Occasions');
+              onEgglessToggle(false);
               onSearchChange?.('');
             }}
             className="mt-4 rounded-full bg-[#2A1D17] px-5 py-2.5 text-xs font-semibold text-[#FBF7F2]"

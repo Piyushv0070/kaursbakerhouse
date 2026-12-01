@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, MessageCircle } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { CakeCustomizer } from './components/CakeCustomizer';
 import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { InstagramShowcase } from './components/InstagramShowcase';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { Navbar } from './components/Navbar';
+import { Navbar, type QuickCategoryPreset } from './components/Navbar';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { SignatureMenu } from './components/SignatureMenu';
 import { SplashScreen } from './components/SplashScreen';
@@ -48,10 +48,15 @@ export function App() {
   const [customConfig, setCustomConfig] = useState<CustomCakeConfig>(DEFAULT_CUSTOM_CAKE);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+
+  // Menu / Collection Filters synced with Cocoa Category Bar
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [activeOccasion, setActiveOccasion] = useState('All Occasions');
+  const [egglessOnly, setEgglessOnly] = useState(false);
+  const [activeStripId, setActiveStripId] = useState<string | null>(null);
   const [showSplash, setShowSplash] = useState(true);
 
-  // Edge swipe-back gesture on mobile
   const edgeTouchStartX = useRef<number | null>(null);
   const edgeTouchStartY = useRef<number | null>(null);
 
@@ -88,7 +93,6 @@ export function App() {
     }
   }, [cartOpen, currentRoute.view, navigateTo, routeStack.length]);
 
-  // Sync browser Back / Forward buttons & mobile hardware/swipe back gestures
   useEffect(() => {
     const onPopState = () => {
       const parsed = parseHashToRoute(window.location.hash);
@@ -105,6 +109,15 @@ export function App() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
+
+  const handleSelectCategoryQuick = (preset: QuickCategoryPreset) => {
+    setActiveStripId(preset.id);
+    setActiveCategory(preset.category);
+    setActiveOccasion(preset.occasion);
+    setEgglessOnly(preset.egglessOnly);
+    setSearchQuery(preset.query);
+    navigateTo({ view: 'menu' });
+  };
 
   const handleAddSignatureToCart = (item: SignatureItem) => {
     setCart((prev) => {
@@ -236,39 +249,22 @@ export function App() {
     >
       <Navbar
         activeView={currentRoute.view}
-        canGoBack={canGoBack}
+        activeStripId={activeStripId}
         cartCount={totalCount}
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        onSelectCategoryQuick={(q) => {
+        onSearchChange={(q) => {
+          setActiveStripId(null);
           setSearchQuery(q);
-          navigateTo({ view: 'menu' });
         }}
-        onNavigate={(view) => navigateTo({ view })}
-        onBack={handleGoBack}
+        onSelectCategoryQuick={handleSelectCategoryQuick}
+        onNavigate={(view) => {
+          if (view !== 'menu') setActiveStripId(null);
+          navigateTo({ view });
+        }}
         onOpenCart={() => setCartOpen(true)}
       />
 
       <main>
-        {/* Contextual Page Back Bar on Sub-Pages */}
-        {currentRoute.view !== 'home' && currentRoute.view !== 'product' && (
-          <div className="border-b border-[#EADFD4] bg-white/75 px-4 py-2.5 sm:px-6 lg:px-8">
-            <div className="mx-auto flex max-w-7xl items-center justify-between">
-              <button
-                type="button"
-                onClick={handleGoBack}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#DFCFC0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#2A1D17] transition hover:border-[#B56357] hover:text-[#B56357]"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Back</span>
-              </button>
-              <span className="text-xs font-medium text-[#7A6256] capitalize">
-                Kaur&apos;s BakerHouse · {currentRoute.view === 'studio' ? 'Custom Cake Studio' : currentRoute.view}
-              </span>
-            </div>
-          </div>
-        )}
-
         {currentRoute.view === 'product' && selectedProduct ? (
           <ProductDetailPage
             product={selectedProduct}
@@ -282,7 +278,25 @@ export function App() {
         ) : currentRoute.view === 'menu' ? (
           <SignatureMenu
             searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
+            activeCategory={activeCategory}
+            activeOccasion={activeOccasion}
+            egglessOnly={egglessOnly}
+            onSearchChange={(q) => {
+              setActiveStripId(null);
+              setSearchQuery(q);
+            }}
+            onCategoryChange={(cat) => {
+              setActiveStripId(null);
+              setActiveCategory(cat);
+            }}
+            onOccasionChange={(occ) => {
+              setActiveStripId(null);
+              setActiveOccasion(occ);
+            }}
+            onEgglessToggle={(val) => {
+              setActiveStripId(null);
+              setEgglessOnly(val);
+            }}
             onAddToCart={handleAddSignatureToCart}
             onSelectProduct={(item) => navigateTo({ view: 'product', productId: item.id })}
           />
@@ -306,7 +320,25 @@ export function App() {
 
             <SignatureMenu
               searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
+              activeCategory={activeCategory}
+              activeOccasion={activeOccasion}
+              egglessOnly={egglessOnly}
+              onSearchChange={(q) => {
+                setActiveStripId(null);
+                setSearchQuery(q);
+              }}
+              onCategoryChange={(cat) => {
+                setActiveStripId(null);
+                setActiveCategory(cat);
+              }}
+              onOccasionChange={(occ) => {
+                setActiveStripId(null);
+                setActiveOccasion(occ);
+              }}
+              onEgglessToggle={(val) => {
+                setActiveStripId(null);
+                setEgglessOnly(val);
+              }}
               onAddToCart={handleAddSignatureToCart}
               onSelectProduct={(item) => navigateTo({ view: 'product', productId: item.id })}
             />

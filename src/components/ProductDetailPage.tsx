@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import {
-  ArrowLeft,
   Calendar,
   Check,
   ChevronRight,
@@ -211,28 +210,17 @@ export function ProductDetailPage({
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Top Breadcrumb + Back Button Bar */}
+      {/* Top Breadcrumb Bar (navigate using Desktop/Mobile nav or browser/swipe gestures) */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#EADFD4] pb-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#DFCFC0] bg-white px-4 py-2 text-xs font-semibold text-[#2A1D17] shadow-2xs transition hover:border-[#B56357] hover:text-[#B56357]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back</span>
+        <nav className="flex items-center gap-1.5 text-xs text-[#7A6256]" aria-label="Breadcrumb">
+          <button type="button" onClick={onBack} className="font-semibold hover:text-[#2A1D17]">
+            Designer Cakes
           </button>
+          <ChevronRight className="h-3.5 w-3.5" />
+          <span className="font-semibold text-[#2A1D17]">{product.name}</span>
+        </nav>
 
-          <nav className="hidden items-center gap-1.5 text-xs text-[#7A6256] sm:flex" aria-label="Breadcrumb">
-            <button type="button" onClick={onBack} className="hover:text-[#2A1D17]">
-              Signature Cakes
-            </button>
-            <ChevronRight className="h-3.5 w-3.5" />
-            <span className="font-semibold text-[#2A1D17]">{product.name}</span>
-          </nav>
-        </div>
-
-        <span className="text-[11px] font-medium text-[#8C7062] sm:hidden">Swipe right to go back →</span>
+        <span className="text-[11px] font-medium text-[#8C7062] sm:hidden">Swipe right or use Menu nav</span>
       </div>
 
       <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
